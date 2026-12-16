@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estúdio Exemplo · arquivos digitais com Pix</title>
+<meta name="description" content="Loja de exemplo: pague com Pix e receba o arquivo por e-mail.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2314332c'/%3E%3Cpath d='M32 12l20 20-20 20-20-20z' fill='none' stroke='%23e9c46a' stroke-width='6'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --paper: #f6f1e7;
+    --paper-2: #efe7d8;
+    --ink: #1c1a17;
+    --muted: #5b554b;
+    --pine: #14332c;
+    --pine-2: #1f4a40;
+    --gold: #e9c46a;
+    --gold-ink: #7a5a12;
+    --line: #d9cfbd;
+    --ok: #1d6b4f;
+    --warn: #8a3b12;
+    --radius: 18px;
+    --ease: cubic-bezier(.2,.7,.2,1);
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; color: var(--ink); background: var(--paper);
+    font: 16px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    background-image: radial-gradient(1200px 600px at 85% -10%, #e8dcc4 0, transparent 60%), radial-gradient(900px 500px at -10% 110%, #e6ddc9 0, transparent 55%);
+    min-height: 100vh;
+  }
+  .grain { position: fixed; inset: 0; pointer-events: none; opacity: .07; mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  .serif { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; }
+  a { color: var(--pine); }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 22px; }
+  header { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; }
+  .brand { display: flex; gap: 12px; align-items: center; font-weight: 650; letter-spacing: .01em; }
+  .mark { width: 34px; height: 34px; border-radius: 10px; background: var(--pine); display: grid; place-items: center; }
+  .mark svg { width: 20px; height: 20px; }
+  .pill { font-size: 13px; padding: 6px 12px; border-radius: 999px; background: var(--paper-2); border: 1px solid var(--line); color: var(--muted); }
+  .hero { padding: 56px 0 34px; display: grid; gap: 18px; }
+  .eyebrow { font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--gold-ink); font-weight: 650; }
+  h1 { font-size: clamp(36px, 6vw, 68px); line-height: 1.02; margin: 0; font-weight: 600; max-width: 14ch; }
+  h1 em { font-style: italic; color: var(--pine-2); }
+  .lede { max-width: 56ch; color: var(--muted); font-size: 18px; margin: 0; }
+  .steps { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+  .steps span { display: inline-flex; gap: 8px; align-items: center; font-size: 14px; color: var(--ink); background: #fffaf0; border: 1px solid var(--line); padding: 8px 14px; border-radius: 999px; }
+  .steps b { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--pine); color: #fff; font-size: 12px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; padding: 26px 0 80px; }
+  .card { position: relative; background: #fffaf0; border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; display: flex; flex-direction: column; gap: 12px; overflow: hidden;
+    transition: transform .5s var(--ease), box-shadow .5s var(--ease); }
+  .card:hover { transform: translateY(-4px); box-shadow: 0 22px 40px -24px rgba(20, 51, 44, .45); }
+  .card::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: linear-gradient(90deg, var(--pine), var(--gold)); transform: scaleX(0); transform-origin: left; transition: transform .7s var(--ease); }
+  .card:hover::before { transform: scaleX(1); }
+  .card h2 { font-size: 24px; line-height: 1.15; margin: 0; font-weight: 600; }
+  .card p { margin: 0; color: var(--muted); }
+  .price { font-size: 30px; font-weight: 600; margin-top: auto; }
+  .price small { font-size: 14px; color: var(--muted); font-weight: 500; }
+  button { font: inherit; cursor: pointer; border: 0; border-radius: 12px; padding: 13px 18px; font-weight: 650; transition: transform .2s var(--ease), background .2s, box-shadow .2s; }
+  button:active { transform: scale(.98); }
+  button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .primary { background: var(--pine); color: #fff; }
+  .primary:hover { background: var(--pine-2); box-shadow: 0 10px 24px -14px var(--pine); }
+  .ghost { background: transparent; color: var(--pine); border: 1px solid var(--line); }
+  .ghost:hover { background: var(--paper-2); }
+  .reveal { opacity: 0; transform: translateY(18px); animation: rise .9s var(--ease) forwards; }
+  @keyframes rise { to { opacity: 1; transform: none; } }
+
+  dialog { border: 0; padding: 0; border-radius: 24px; width: min(980px, calc(100vw - 24px)); max-height: calc(100vh - 24px); background: var(--paper); color: var(--ink); box-shadow: 0 40px 80px -30px rgba(0,0,0,.45); }
+  dialog::backdrop { background: rgba(20, 22, 20, .55); backdrop-filter: blur(3px); }
+  dialog[open] { animation: pop .45s var(--ease); }
+  @keyframes pop { from { opacity: 0; transform: translateY(16px) scale(.98); } }
+  .sheet { display: grid; grid-template-columns: 1.15fr .85fr; min-height: 520px; }
+  .main { padding: 30px; display: grid; gap: 18px; align-content: start; }
+  .side { background: var(--pine); color: #f3efe6; padding: 26px; display: grid; gap: 14px; align-content: start; border-radius: 0 24px 24px 0; }
+  .side h3 { margin: 0; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); }
+  .side p { margin: 0; color: #d6dfd9; font-size: 14px; }
+  .side button { background: #f3efe6; color: var(--pine); padding: 11px 14px; text-align: left; }
+  .side button:hover { background: #fff; }
+  .side button[disabled] { opacity: .45; cursor: not-allowed; }
+  .log { font: 12.5px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; background: rgba(0,0,0,.22); border-radius: 12px; padding: 12px; min-height: 120px; max-height: 210px; overflow: auto; color: #e7eee9; }
+  .log div { animation: rise .4s var(--ease) both; opacity: 0; }
+  .x { position: absolute; top: 14px; right: 14px; background: var(--paper-2); color: var(--ink); width: 38px; height: 38px; padding: 0; border-radius: 50%; }
+  label { font-size: 14px; font-weight: 600; display: grid; gap: 6px; }
+  input { font: inherit; padding: 13px 14px; border-radius: 12px; border: 1px solid var(--line); background: #fffaf0; color: var(--ink); }
+  .error { color: var(--warn); font-size: 14px; min-height: 1.2em; margin: 0; }
+  .pay { display: grid; grid-template-columns: 200px 1fr; gap: 20px; align-items: center; }
+  .qr { position: relative; width: 200px; height: 200px; border-radius: 16px; background: #fff; padding: 10px; border: 1px solid var(--line); }
+  .qr svg { width: 100%; height: 100%; display: block; }
+  .qr::after { content: ""; position: absolute; left: 10px; right: 10px; height: 2px; top: 10px; background: linear-gradient(90deg, transparent, var(--gold), transparent); animation: scan 2.6s ease-in-out infinite; }
+  @keyframes scan { 50% { top: calc(100% - 12px); } }
+  .code { font: 12px/1.45 ui-monospace, Menlo, monospace; word-break: break-all; background: #fffaf0; border: 1px dashed var(--line); border-radius: 12px; padding: 10px; max-height: 92px; overflow: auto; color: var(--muted); }
+  .status { display: inline-flex; gap: 8px; align-items: center; font-weight: 650; font-size: 14px; padding: 7px 12px; border-radius: 999px; background: var(--paper-2); width: fit-content; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--gold-ink); animation: pulse 1.4s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: .3; transform: scale(.7); } }
+  .status.paid { background: #dcefe5; color: var(--ok); }
+  .status.paid .dot { background: var(--ok); animation: none; }
+  .status.expired { background: #f6dfd3; color: var(--warn); }
+  .status.expired .dot { background: var(--warn); animation: none; }
+  .check { width: 76px; height: 76px; }
+  .check circle { stroke-dasharray: 220; stroke-dashoffset: 220; animation: draw .8s var(--ease) forwards; }
+  .check path { stroke-dasharray: 60; stroke-dashoffset: 60; animation: draw .5s .55s var(--ease) forwards; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  .mail { background: #fffaf0; border: 1px solid var(--line); border-radius: 16px; padding: 18px; display: grid; gap: 8px; animation: rise .6s var(--ease) both; }
+  .mail .meta { font-size: 13px; color: var(--muted); }
+  .muted { color: var(--muted); font-size: 14px; margin: 0; }
+  .hidden { display: none !important; }
+  footer { padding: 26px 0 40px; color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); }
+  @media (max-width: 820px) {
+    .sheet { grid-template-columns: 1fr; }
+    .side { border-radius: 0 0 24px 24px; }
+    .pay { grid-template-columns: 1fr; justify-items: start; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    .reveal, .log div { opacity: 1; transform: none; }
+  }
+</style>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<div class="wrap">
+  <header>
+    <div class="brand"><span class="mark"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 12l20 20-20 20-20-20z" fill="none" stroke="#e9c46a" stroke-width="7"/></svg></span><span>Estúdio Exemplo</span></div>
+    <span class="pill" id="mode">carregando…</span>
+  </header>
+  <section class="hero">
+    <span class="eyebrow reveal">Arquivos digitais</span>
+    <h1 class="serif reveal" style="animation-delay:.08s">Pague com Pix, receba <em>no e-mail</em> em segundos.</h1>
+    <p class="lede reveal" style="animation-delay:.16s">Uma loja de exemplo para mostrar o caminho inteiro de uma venda: a cobrança Pix, a confirmação do pagamento, o e-mail com o link e o download que expira.</p>
+    <div class="steps reveal" style="animation-delay:.24s"><span><b>1</b>Escolha</span><span><b>2</b>Pague o Pix</span><span><b>3</b>Baixe pelo link</span></div>
+  </section>
+  <main class="grid" id="products" aria-label="Produtos"></main>
+  <footer>Projeto de demonstração com dados fictícios. Nenhum pagamento real é feito no modo simulado.</footer>
+</div>
+
+<dialog id="checkout" aria-labelledby="ck-title">
+  <div class="sheet">
+    <section class="main" style="position:relative">
+      <button class="x" id="close" aria-label="Fechar">✕</button>
+      <span class="eyebrow">Pedido</span>
+      <h2 class="serif" id="ck-title" style="margin:0;font-size:30px;font-weight:600;max-width:20ch"></h2>
+
+      <form id="step-email" class="grid-form" style="display:grid;gap:14px">
+        <label>Seu e-mail (o arquivo chega nele)
+          <input id="email" type="email" required autocomplete="email" placeholder="voce@exemplo.com">
+        </label>
+        <p class="error" id="email-error" role="alert"></p>
+        <button class="primary" type="submit">Gerar Pix</button>
+      </form>
+
+      <div id="step-pay" class="hidden" style="display:grid;gap:14px">
+        <div class="status" id="status" role="status" aria-live="polite"><span class="dot"></span><span id="status-text">Aguardando pagamento</span></div>
+        <div class="pay">
+          <div class="qr" id="qr" aria-label="QR code do Pix"></div>
+          <div style="display:grid;gap:10px">
+            <p class="muted">Abra o app do banco, escolha Pix e leia o QR code, ou copie o código abaixo.</p>
+            <div class="code" id="code"></div>
+            <button class="ghost" id="copy" type="button">Copiar código Pix</button>
+            <p class="muted" id="timer"></p>
+          </div>
+        </div>
+      </div>
+
+      <div id="step-done" class="hidden" style="display:grid;gap:14px">
+        <svg class="check" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="34" fill="none" stroke="#1d6b4f" stroke-width="5"/><path d="M25 41l10 10 20-22" fill="none" stroke="#1d6b4f" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div class="status paid"><span class="dot"></span><span>Pagamento confirmado</span></div>
+        <p class="muted" id="done-text"></p>
+        <div id="inbox"></div>
+      </div>
+    </section>
+
+    <aside class="side" id="bank">
+      <h3>Simulador do banco</h3>
+      <p>No modo de demonstração não existe banco. Estes botões fazem o papel do provedor de Pix: assinam a notificação e chamam o webhook de verdade.</p>
+      <button type="button" data-act="pay" disabled>Pagar o Pix</button>
+      <button type="button" data-act="repeat" disabled>Reenviar a mesma notificação</button>
+      <button type="button" data-act="wrong" disabled>Pagar valor errado (R$ 1,00)</button>
+      <h3 style="margin-top:6px">Bastidores</h3>
+      <div class="log" id="log" aria-live="polite"></div>
+    </aside>
+  </div>
+</dialog>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const brl = (c) => (c / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+let current = null, lastEvent = null, poll = null, tick = null, mock = false;
+
+function log(text) {
+  const d = document.createElement("div");
+  d.textContent = new Date().toLocaleTimeString("pt-BR") + "  " + text;
+  $("#log").prepend(d);
+}
+
+async function boot() {
+  const cfg = await (await fetch("/api/config")).json();
+  mock = cfg.mock;
+  $("#mode").textContent = mock ? "modo demonstração" : "pagamentos reais";
+  if (!mock) $("#bank").classList.add("hidden");
+  const products = await (await fetch("/api/products")).json();
+  $("#products").innerHTML = "";
+  products.forEach((p, i) => {
+    const card = document.createElement("article");
+    card.className = "card reveal";
+    card.style.animationDelay = (0.3 + i * 0.1) + "s";
+    card.innerHTML = `<span class="eyebrow">Arquivo digital</span><h2 class="serif"></h2><p></p><div class="price">${brl(p.priceCents)} <small>no Pix</small></div><button class="primary" type="button">Comprar</button>`;
+    card.querySelector("h2").textContent = p.title;
+    card.querySelector("p").textContent = p.description;
+    card.querySelector("button").addEventListener("click", () => open(p));
+    $("#products").append(card);
+  });
+}
+
+function open(product) {
+  reset();
+  current = { product };
+  $("#ck-title").textContent = product.title + " · " + brl(product.priceCents);
+  $("#checkout").showModal();
+  $("#email").focus();
+}
+
+function reset() {
+  clearInterval(poll); clearInterval(tick);
+  current = null; lastEvent = null;
+  $("#step-email").classList.remove("hidden");
+  $("#step-pay").classList.add("hidden");
+  $("#step-done").classList.add("hidden");
+  $("#email-error").textContent = "";
+  $("#log").innerHTML = "";
+  $("#inbox").innerHTML = "";
+  document.querySelectorAll("#bank button").forEach((b) => (b.disabled = true));
+}
+
+$("#close").addEventListener("click", () => { reset(); $("#checkout").close(); });
+$("#checkout").addEventListener("close", reset);
+
+$("#step-email").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const res = await fetch("/api/orders", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ productId: current.product.id, email: $("#email").value }) });
+  const body = await res.json();
+  if (!res.ok) { $("#email-error").textContent = body.error; return; }
+  current.order = body;
+  log("pedido criado, txid gerado, BR Code com CRC16");
+  showPay(body);
+});
+
+function showPay(order) {
+  $("#step-email").classList.add("hidden");
+  $("#step-pay").classList.remove("hidden");
+  $("#qr").innerHTML = order.qrSvg;
+  $("#code").textContent = order.brcode;
+  document.querySelectorAll("#bank button").forEach((b) => (b.disabled = b.dataset.act === "repeat"));
+  const end = new Date(order.expiresAt).getTime();
+  const draw = () => {
+    const s = Math.max(0, Math.round((end - Date.now()) / 1000));
+    $("#timer").textContent = s ? `O código expira em ${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}` : "O código expirou.";
+  };
+  draw(); tick = setInterval(draw, 1000);
+  poll = setInterval(refresh, 1500);
+}
+
+async function refresh() {
+  if (!current?.order) return;
+  const o = await (await fetch("/api/orders/" + current.order.id)).json();
+  if (o.status === "expired") {
+    $("#status").className = "status expired"; $("#status-text").textContent = "Pix expirado";
+    clearInterval(poll);
+  }
+  if (o.status === "paid") done(o);
+}
+
+async function done(o) {
+  clearInterval(poll); clearInterval(tick);
+  $("#step-pay").classList.add("hidden");
+  $("#step-done").classList.remove("hidden");
+  $("#done-text").textContent = o.deliveredAt ? `Enviamos o link para ${o.emailHint}.` : `O e-mail para ${o.emailHint} está na fila de envio.`;
+  document.querySelectorAll("#bank button").forEach((b) => (b.disabled = b.dataset.act !== "repeat"));
+  if (!mock) return;
+  const mails = await (await fetch("/api/simulate/inbox/" + o.id)).json();
+  $("#inbox").innerHTML = "";
+  for (const m of mails) {
+    const box = document.createElement("div");
+    box.className = "mail";
+    const link = (m.text.match(/https?:\/\/\S+/) || [""])[0];
+    box.innerHTML = `<span class="meta"></span><strong></strong><p class="muted" style="margin:0">Pagamento confirmado. O link vale 72 horas e até 5 downloads.</p><a class="primary" style="text-decoration:none;text-align:center;border-radius:12px;padding:12px;color:#fff" download>Baixar o arquivo</a>`;
+    box.querySelector(".meta").textContent = "Caixa de entrada simulada · para " + m.to;
+    box.querySelector("strong").textContent = m.subject;
+    box.querySelector("a").href = link;
+    $("#inbox").append(box);
+  }
+}
+
+document.querySelectorAll("#bank button").forEach((b) => b.addEventListener("click", async () => {
+  if (!current?.order) return;
+  const body = {};
+  if (b.dataset.act === "repeat" && lastEvent) body.eventId = lastEvent;
+  if (b.dataset.act === "wrong") body.amountCents = 100;
+  if (b.dataset.act === "pay") body.eventId = lastEvent = "evt_" + Math.random().toString(36).slice(2, 10);
+  const res = await (await fetch("/api/simulate/pay/" + current.order.id, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })).json();
+  const words = { paid: "pago: pedido marcado e e-mail na fila (mesma transação)", duplicate: "notificação repetida: ignorada, nada muda", already_paid: "pedido já estava pago", amount_mismatch: "valor diferente da cobrança: não libera, vai para revisão", unknown_charge: "txid desconhecido" };
+  log(`webhook ${res.webhookStatus} · assinatura ok · ${words[res.result] || res.result}`);
+  refresh();
+}));
+
+$("#copy").addEventListener("click", async () => {
+  await navigator.clipboard.writeText($("#code").textContent);
+  $("#copy").textContent = "Copiado";
+  setTimeout(() => ($("#copy").textContent = "Copiar código Pix"), 1500);
+});
+
+boot();
+</script>
+</body>
+</html>
