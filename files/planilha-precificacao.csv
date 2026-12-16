@@ -1,0 +1,8 @@
+item;custo mensal (R$)
+aluguel;1200
+internet;120
+software;180
+
+horas faturaveis por mes;100
+imposto (%);6
+margem desejada (%);30
