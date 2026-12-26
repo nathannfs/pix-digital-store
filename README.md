@@ -109,3 +109,7 @@ test/                  node:test, no network
 ## Tests
 
 18 tests with `node:test`, all in memory: the BR Code fields and checksum (including the standard CRC check value), a bad signature changing nothing, a repeated notification producing one e-mail, a wrong amount not releasing the file, expiry and late payment, the e-mail service failing twice and then succeeding with backoff, giving up after the last attempt, tampered and expired links, and the download limit.
+
+## License
+
+[MIT](LICENSE).
